@@ -90,6 +90,22 @@ class SamsungSoundbarEntity(SoundbarEntity, MediaPlayerEntity):
         """Set volume level, range 0..1."""
         level = round(max(0, min(1, volume)) * 100)
         await self._async_command(self.coordinator.api.set_volume(level))
+        
+    async def async_volume_up(self) -> None:
+        """Turn volume up by 1 step."""
+        if self.volume_level is not None and self.coordinator.data is not None:
+            new_vol = min(100, int(self.coordinator.data["volume"]) + 1)
+            self.coordinator.data["volume"] = new_vol
+            self.async_write_ha_state()
+            await self._async_command(self.coordinator.api.set_volume(new_vol))
+
+    async def async_volume_down(self) -> None:
+        """Turn volume down by 1 step."""
+        if self.volume_level is not None and self.coordinator.data is not None:
+            new_vol = max(0, int(self.coordinator.data["volume"]) - 1)
+            self.coordinator.data["volume"] = new_vol
+            self.async_write_ha_state()
+            await self._async_command(self.coordinator.api.set_volume(new_vol))
 
     async def async_select_source(self, source: str) -> None:
         """Select input source."""
